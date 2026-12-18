@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bond ladder calculator | Future Edge Group</title>
+<style>
+body{background:#f4f6f8;color:#113d42;font:16px/1.6 system-ui,sans-serif;margin:0}main{max-width:1100px;margin:auto;padding:4vw} h1{font:600 clamp(35px,5vw,58px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:14px 0} main>p,footer{max-width:780px;margin:18px 0 30px}a{color:#006955} small{font-weight:650;text-transform:uppercase;letter-spacing:.1em}footer{margin-top:36px}
+/*STYLES*/
+</style>
+</head>
+<body>
+<main>
+<small>Future Edge Group · Portfolio tools</small>
+<h1>Bond ladder calculator</h1>
+<p>See how much cash is scheduled to arrive by a date and separate coupon income from principal.</p>
+<noscript>Enable JavaScript to change inputs and save your results.</noscript>
+<div id="app"><!--APP--></div>
+<footer>
+<h2>How it works</h2>
+<p>Enter the all-in cash paid per $100 of face value, including accrued interest and fees. Each payment uses the annual coupon percentage times face value divided by payments per year, rounded to cents. Regular dates count back from maturity. Month-end bonds stay at month end. Payments on settlement are excluded and the deadline is inclusive. The model assumes full payment at maturity and no reinvestment, calls, defaults, taxes, holidays or irregular periods.</p>
+<p>Fictional amounts in US dollars. For education only. Data stays on this device.</p>
+<a href="https://github.com/TheFutureEdge/bond-ladder-calculator">Source code</a> · <a href="https://ipulseai.com/tools/bond-ladder-calculator">Open on iPulse AI</a> · <a href="https://accruedinterest.nga.finra.org/">FINRA on accrued interest</a></footer>
+</main>
+<script type="module">
+/*LOGIC*/
+mountCalculator(document.getElementById('app'))
+</script>
+</body>
+</html>

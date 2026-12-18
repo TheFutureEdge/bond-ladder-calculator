@@ -1,0 +1,38 @@
+{
+  "name": "@thefutureedge/bond-ladder-calculator",
+  "version": "1.0.0",
+  "description": "Plan fixed-rate bond coupons and principal by date, with all-in costs and a cash target.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./widget": {
+      "types": "./widget.d.ts",
+      "import": "./widget.js"
+    },
+    "./widget.css": "./widget.css"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "widget.js",
+    "widget.d.ts",
+    "widget.css",
+    "demo.html",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test.js && node build.js --check"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheFutureEdge/bond-ladder-calculator.git"
+  },
+  "homepage": "https://ipulseai.com/tools/bond-ladder-calculator"
+}

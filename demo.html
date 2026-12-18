@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bond ladder calculator | Future Edge Group</title>
+<style>
+body{background:#f4f6f8;color:#113d42;font:16px/1.6 system-ui,sans-serif;margin:0}main{max-width:1100px;margin:auto;padding:4vw} h1{font:600 clamp(35px,5vw,58px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:14px 0} main>p,footer{max-width:780px;margin:18px 0 30px}a{color:#006955} small{font-weight:650;text-transform:uppercase;letter-spacing:.1em}footer{margin-top:36px}
+.bond-tool{--accent:#00695c;--ink:#103940;--mint:#a3efcf;display:grid;grid-template-columns:minmax(328px,0.94fr) minmax(0,1.45fr);gap:20px;color:#1a3141;color-scheme:light;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:0}
+.bond-tool *{box-sizing:border-box}
+.bond-tool :is(p,h2,h3,dl,dd){margin:0;line-height:1.45}
+.bond-tool :is(h2,h3,caption){font:680 18px/1.35 system-ui,sans-serif;letter-spacing:-.015em}
+.bond-tool .wealth-controls,.bond-tool .wealth-chart,.bond-tool .wealth-scroll{border:1px solid #d8e2e7;border-radius:18px;background:white;min-width:0;box-shadow:0 5px 24px #172e4010}
+.bond-tool .wealth-controls{align-self:start;padding:clamp(15px,2vw,24px);display:grid;gap:18px}
+.bond-tool p,.bond-tool .wealth-axis{color:#506472;font-size:13px}
+.bond-tool :is(.wealth-scenarios,.wealth-actions,.wealth-legend){display:flex;flex-wrap:wrap;gap:8px}
+.bond-tool button{cursor:pointer;background:#fff;border:1px solid #9db2bd;border-radius:10px;color:var(--accent);padding:8px 11px;min-height:44px;font:650 13px/1.3 system-ui}
+.bond-tool button:hover{background:#eef4f6}
+.bond-tool button[data-export]{background:var(--accent);color:white;border-color:var(--accent);flex:1}
+.bond-tool button:disabled{opacity:.55;cursor:not-allowed}
+.bond-tool .wealth-fields{display:grid;gap:13px}
+.bond-tool label,.bond-tool .wealth-grid{font-size:14px;font-weight:630;display:grid;gap:6px;min-width:0}
+.bond-tool :is(input,select){min-width:0;width:100%;max-width:100%;font:500 16px/1.45 system-ui;padding:10px;border:1px solid #9db2bd;border-radius:9px;background:#f9fbfc;color:#152e40;resize:vertical;appearance:textfield}
+.bond-tool input::-webkit-inner-spin-button{appearance:none}
+.bond-tool :focus-visible{outline:3px solid #1175b0;outline-offset:2px}
+.bond-tool .wealth-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bond-tool .wealth-output,.bond-tool [data-results]{min-width:0}
+.bond-tool [data-results]{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+.bond-tool .wealth-lead{background:var(--ink);color:white;padding:clamp(18px,3vw,30px);border-radius:18px;overflow-wrap:anywhere}
+.bond-tool .wealth-lead h3,.bond-tool dt{font:520 14px/1.4 system-ui;color:#e5eff7}
+.bond-tool .wealth-lead>strong{display:block;font:630 clamp(28px,4.4vw,49px)/1.18 system-ui;letter-spacing:-.045em;color:var(--mint);margin:6px 0}
+.bond-tool .wealth-lead p{color:white;font-size:15px}
+.bond-tool dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;border-top:1px solid #ffffff42;padding-top:16px}
+.bond-tool dd{font-size:17px;font-weight:620}
+.bond-tool .wealth-chart{padding:18px}
+.bond-tool .wealth-scroll{overflow:auto;max-height:365px}
+.bond-tool table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%;white-space:nowrap;text-align:right;color:#213949}
+.bond-tool caption{text-align:left;padding:16px;position:sticky;left:0;width:max-content}
+.bond-tool :is(th,td){padding:11px 13px;border-top:1px solid #e3e9ec;text-align:right}
+.bond-tool th:first-child{text-align:left;position:sticky;left:0;background:white}
+.bond-tool thead th,.bond-tool thead th:first-child{position:sticky;top:0;background:#eaf0f4;z-index:1}
+.bond-tool thead th:first-child{z-index:2}
+.bond-tool .wealth-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.bond-tool .wealth-error{border-left:4px solid #b5471b;background:#fff3e8;color:#7c2e10;padding:18px}
+@media(max-width:800px){.bond-tool{grid-template-columns:minmax(0,1fr);gap:14px}.bond-tool .wealth-controls{gap:14px}.bond-tool .wealth-lead dl{grid-template-columns:1fr 1fr}}
+
+.bond-tool .wealth-lead dd,.bond-tool .wealth-lead h3{color:white}
+.bond-tool .wealth-chart h3,.bond-tool .wealth-controls h3{color:var(--ink);margin:0;font-size:18px}
+.bond-tool .wealth-chart p{margin:12px 0 0;color:#395661;font:400 14px/1.5 system-ui,sans-serif}
+.bond-tool .wealth-fields label{line-height:1.45;color:#264853}
+.bond-tool .wealth-controls p{margin:0;color:#506472;font:400 13px/1.5 system-ui,sans-serif}
+.bond-tool .wealth-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bond-tool .wealth-actions button{flex:1 1 auto}
+.bond-tool .quick{display:none}
+.bond-tool .wealth-output{scroll-margin-top:98px}
+.bond-tool :is(p,li,dd){overflow-wrap:anywhere}
+.bond-tool .wealth-lead p{color:white;margin:0;font:450 15px/1.5 system-ui,sans-serif}
+.bond-tool .wealth-lead dl{margin-bottom:0}
+.bond-tool .wealth-lead dd{margin:0}
+@media(max-width:860px){.bond-tool{grid-template-columns:minmax(0,1fr)}.bond-tool .quick{display:block;background:#e8f5f0;border-color:#b6d7ce;text-align:left;font-size:15px}}
+@media(max-width:420px){.bond-tool label{font-size:13px}.bond-tool input{padding:8px}.bond-tool .wealth-lead dd{font-size:15px}.bond-tool .wealth-chart{padding:15px}}
+@media print{.bond-tool{display:block}.bond-tool button,.bond-tool button.quick{display:none}.bond-tool .wealth-scroll{max-height:none;overflow:visible}.bond-tool table{font-size:10px}.bond-tool :is(th,td){padding:3px}.bond-tool .wealth-lead,.bond-tool .wealth-lead *{color:black!important}}
+
+.bond-tool .bond-rungs{display:grid;gap:14px;min-width:0}
+.bond-tool fieldset{display:grid;gap:10px;border:1px solid #d3e1e5;border-radius:12px;padding:10px;min-width:0;margin:0}
+.bond-tool legend{padding:0 6px;color:#00695c;font:650 14px/1.5 system-ui,sans-serif}
+.bond-tool .wealth-pair :is(select,input){padding-inline:6px;min-height:44px}
+.bond-tool input[type=date]{display:block;min-height:44px}
+.bond-tool .bond-track{position:relative;display:flex;height:16px;border-radius:6px;margin:20px 0 15px;background:#e3eaed}
+.bond-tool .bond-track b{position:absolute;top:-4px;bottom:-4px;border-left:3px solid #913711;transform:translateX(-2px)}
+.bond-tool .bond-track i:first-child,.bond-tool .wealth-legend span:first-child:before{background:#165370}
+.bond-tool .bond-track i:nth-child(2),.bond-tool .wealth-legend span:nth-child(2):before{background:#08ac85}
+.bond-tool .wealth-legend span{display:flex;align-items:center;gap:5px;font-size:13px}
+.bond-tool .wealth-legend span:before{content:"";display:block;width:10px;height:10px;border-radius:3px}
+.bond-tool .wealth-legend span:last-child:before{width:3px;background:#913711}
+.bond-tool th small{display:block;font-size:11px;font-weight:500;color:#913711;text-transform:none;letter-spacing:0}
+@media(max-width:405px){.bond-tool .wealth-pair{gap:7px}.bond-tool .wealth-pair label{font-size:12px}.bond-tool .wealth-pair select{padding-inline:2px}.bond-tool .wealth-pair label:last-child{grid-column:1/-1}.bond-tool .wealth-pair label:nth-child(3){grid-column:1/-1}}
+
+@media(min-width:861px) and (min-height:900px){.bond-tool .wealth-output{align-self:start;position:sticky;top:92px}}
+@media(max-width:860px){.bond-tool button.quick{position:sticky;top:78px;z-index:3;box-shadow:0 2px 8px #0a342511}.bond-tool :is(input,select){scroll-margin-top:148px}}
+
+</style>
+</head>
+<body>
+<main>
+<small>Future Edge Group · Portfolio tools</small>
+<h1>Bond ladder calculator</h1>
+<p>See how much cash is scheduled to arrive by a date and separate coupon income from principal.</p>
+<noscript>Enable JavaScript to change inputs and save your results.</noscript>
+<div id="app"><div class="bond-tool"><div class="wealth-controls"><h3>Build a bond ladder</h3><p>Use US dollars and regular fixed coupons. Examples replace your inputs.</p><div class="wealth-scenarios"><button type="button" data-scenario="0">Three bonds</button><button type="button" data-scenario="1">Earlier bill</button><button type="button" data-scenario="2">Zero coupon</button></div><button class="quick" type="button" data-jump>$8,400.00 by 2027-12-31 ↓</button><div class="wealth-fields"><label>Settlement date<input type="date" name="settlement" aria-label="Settlement date" autocomplete="off" required value="2027-01-01"></label><label>Cash needed by<input type="date" name="deadline" aria-label="Cash needed by" autocomplete="off" required value="2027-12-31"></label><label>Cash target ($)<input type="number" inputmode="decimal" min="0" step="0.01" name="target" aria-label="Cash target ($)" autocomplete="off" required value="9000"></label><p>Use the annual coupon and the full cost per $100 of face value, including accrued interest and fees.</p><div class="bond-rungs"><fieldset data-bond><legend>Bond 1</legend><div class="wealth-pair"><label>Face value ($)<input type="number" inputmode="decimal" min="0" step="0.01" name="face1" aria-label="Face value ($) for bond 1" autocomplete="off" required value="4000"></label><label>Cost per $100<input type="number" inputmode="decimal" min="0" step="0.001" name="price1" aria-label="Cost per $100 for bond 1" autocomplete="off" required value="99.5"></label><label>Coupon (%)<input type="number" inputmode="decimal" min="0" step="0.001" name="coupon1" aria-label="Coupon (%) for bond 1" autocomplete="off" required value="4"></label><label>Paid<select name="frequency1" aria-label="Payments for bond 1"><option value="2">Twice a year</option><option value="1">Once a year</option></select></label></div><label>Maturity<input type="date" name="maturity1" aria-label="Maturity for bond 1" autocomplete="off" required value="2027-06-30"></label></fieldset><fieldset data-bond><legend>Bond 2</legend><div class="wealth-pair"><label>Face value ($)<input type="number" inputmode="decimal" min="0" step="0.01" name="face2" aria-label="Face value ($) for bond 2" autocomplete="off" required value="4000"></label><label>Cost per $100<input type="number" inputmode="decimal" min="0" step="0.001" name="price2" aria-label="Cost per $100 for bond 2" autocomplete="off" required value="101"></label><label>Coupon (%)<input type="number" inputmode="decimal" min="0" step="0.001" name="coupon2" aria-label="Coupon (%) for bond 2" autocomplete="off" required value="5"></label><label>Paid<select name="frequency2" aria-label="Payments for bond 2"><option value="2">Twice a year</option><option value="1">Once a year</option></select></label></div><label>Maturity<input type="date" name="maturity2" aria-label="Maturity for bond 2" autocomplete="off" required value="2027-12-31"></label></fieldset><fieldset data-bond><legend>Bond 3</legend><div class="wealth-pair"><label>Face value ($)<input type="number" inputmode="decimal" min="0" step="0.01" name="face3" aria-label="Face value ($) for bond 3" autocomplete="off" required value="4000"></label><label>Cost per $100<input type="number" inputmode="decimal" min="0" step="0.001" name="price3" aria-label="Cost per $100 for bond 3" autocomplete="off" required value="98.5"></label><label>Coupon (%)<input type="number" inputmode="decimal" min="0" step="0.001" name="coupon3" aria-label="Coupon (%) for bond 3" autocomplete="off" required value="3"></label><label>Paid<select name="frequency3" aria-label="Payments for bond 3"><option value="2">Twice a year</option><option value="1">Once a year</option></select></label></div><label>Maturity<input type="date" name="maturity3" aria-label="Maturity for bond 3" autocomplete="off" required value="2028-06-30"></label></fieldset></div><div class="wealth-actions"><button type="button" data-add>Add bond</button><button type="button" data-remove>Remove last</button></div></div><div class="wealth-actions"><button type="button" data-export>Download CSV</button><button type="button" data-reset>Reset</button></div><p>Private to this tab. Keep downloaded files safe.</p></div><div class="wealth-output" tabindex="-1" role="region" aria-label="Build a bond ladder results"><div class="wealth-status" role="status" aria-atomic="true"></div><div data-results><div class="wealth-lead"><h3>Cash by 2027-12-31</h3><strong>$8,400.00</strong><p>$600.00 short of your target.</p><dl><div><dt>All-in cost</dt><dd>$11,960.00</dd></div><div><dt>Interest by date</dt><dd>$400.00</dd></div><div><dt>Face value back</dt><dd>$8,000.00</dd></div></dl></div><div class="wealth-chart"><h3>What covers your $9,000.00 target?</h3><div class="bond-track" aria-hidden="true"><i style="width:88.88889%"></i><i style="width:4.44444%"></i><b style="left:100.00000%"></b></div><div class="wealth-legend"><span>Principal</span><span>Interest</span><span>Target</span></div><p>The next payment after your deadline is $4,060.00 on 2028-06-30.</p></div><div class="wealth-scroll" role="region" tabindex="0" aria-label="Scheduled payments"><table><caption>Payment calendar</caption><thead><tr><th scope="col">Date</th><th scope="col">Bonds</th><th scope="col">Interest</th><th scope="col">Principal</th><th scope="col">Cash so far</th></tr></thead><tbody><tr><th scope="row">2027-06-30</th><td>1, 2, 3</td><td>$240.00</td><td>$4,000.00</td><td>$4,240.00</td></tr><tr><th scope="row">2027-12-31</th><td>2, 3</td><td>$160.00</td><td>$4,000.00</td><td>$8,400.00</td></tr><tr><th scope="row">2028-06-30<small>After deadline</small></th><td>3</td><td>$60.00</td><td>$4,000.00</td><td>$12,460.00</td></tr></tbody></table></div><div class="wealth-chart"><h3>Through the last maturity</h3><p>Payments total <b>$12,460.00</b>. After subtracting the initial cost, the difference is <b>$500.00</b> before taxes. Cash is held without reinvestment.</p></div></div></div></div></div>
+<footer>
+<h2>How it works</h2>
+<p>Enter the all-in cash paid per $100 of face value, including accrued interest and fees. Each payment uses the annual coupon percentage times face value divided by payments per year, rounded to cents. Regular dates count back from maturity. Month-end bonds stay at month end. Payments on settlement are excluded and the deadline is inclusive. The model assumes full payment at maturity and no reinvestment, calls, defaults, taxes, holidays or irregular periods.</p>
+<p>Fictional amounts in US dollars. For education only. Data stays on this device.</p>
+<a href="https://github.com/TheFutureEdge/bond-ladder-calculator">Source code</a> · <a href="https://ipulseai.com/tools/bond-ladder-calculator">Open on iPulse AI</a> · <a href="https://accruedinterest.nga.finra.org/">FINRA on accrued interest</a></footer>
+</main>
+<script type="module">
+// Monetary results are integer cents. Each coupon is rounded separately.
+function units(value, decimals, limit, label, positive = false) {
+  if (!Number.isFinite(value) || value < 0 || value > limit || (positive && value === 0) ||
+      !/^\d+(?:\.\d+)?$/.test(String(value)) || (String(value).split('.')[1] || '').length > decimals)
+    throw new RangeError(label + (positive ? ' must be positive' : ' must be zero or more') +
+      ', up to ' + limit + ' with at most ' + decimals + ' decimal places.')
+  return Math.round(value * 10 ** decimals)
+}
+
+const lastDay = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate()
+function validDate(value, label) {
+  if (typeof value !== 'string' || !/^(19|20|21)\d\d-\d\d-\d\d$/.test(value))
+    throw new RangeError(label + ' must be a date from 1900 to 2199.')
+  const [y, m, d] = value.split('-').map(Number)
+  if (m < 1 || m > 12 || d < 1 || d > lastDay(y, m)) throw new RangeError('Check ' + label + '.')
+  return value
+}
+
+// Derive each date from the original maturity so February cannot shift later dates.
+function priorDate(maturity, months) {
+  const [year, month, day] = maturity.split('-').map(Number)
+  const first = new Date(Date.UTC(year, month - 1 - months, 1))
+  const last = lastDay(first.getUTCFullYear(), first.getUTCMonth() + 1)
+  const next = day === lastDay(year, month) ? last : Math.min(day, last)
+  return first.toISOString().slice(0, 8) + String(next).padStart(2, '0')
+}
+
+const rounded = (numerator, divisor) => Math.floor((numerator + divisor / 2) / divisor)
+
+function calculate({ settlement, deadline, target, bonds } = {}) {
+  validDate(settlement, 'Settlement')
+  validDate(deadline, 'Deadline')
+  if (deadline < settlement) throw new RangeError('Choose a deadline on or after settlement.')
+  const targetCents = units(target, 2, 1000000000, 'Cash target')
+  if (!Array.isArray(bonds) || bonds.length < 1 || bonds.length > 10)
+    throw new RangeError('Enter one to ten bonds.')
+  const calendar = new Map()
+  const rungs = Array.from(bonds, (bond, i) => {
+    const label = 'Bond ' + (i + 1) + ' '
+    const maturity = validDate(bond?.maturity, label + 'maturity')
+    if (maturity <= settlement || priorDate(maturity, 600) > settlement)
+      throw new RangeError(label + 'must mature after settlement and within 50 years.')
+    const faceCents = units(bond.face, 2, 10000000, label + 'face value', true)
+    const rate = units(bond.coupon, 3, 30, label + 'annual coupon')
+    const price = units(bond.price, 3, 300, label + 'all-in price', true)
+    const frequency = bond.frequency
+    if (frequency !== 1 && frequency !== 2) throw new RangeError(label + 'pays once or twice a year. Choose a frequency.')
+    const costCents = rounded(faceCents * price, 100000)
+    if (!costCents) throw new RangeError(label + 'purchase cost must be at least a cent.')
+    const paymentCents = rounded(faceCents * rate, frequency * 100000)
+    let couponsCents = 0
+    for (let step = 0; ; step += 12 / frequency) {
+      const date = priorDate(maturity, step)
+      if (date <= settlement || (step && !paymentCents)) break
+      const event = calendar.get(date) || { date, interestCents: 0, principalCents: 0, bonds: [] }
+      event.bonds.push(i + 1)
+      event.interestCents += paymentCents
+      if (!step) event.principalCents += faceCents
+      couponsCents += paymentCents
+      calendar.set(date, event)
+    }
+    return { number: i + 1, maturity, faceCents, coupon: bond.coupon, price: bond.price,
+      frequency, costCents, paymentCents, couponsCents }
+  })
+  let totalCents = 0, incomeCents = 0, principalCents = 0
+  const rows = Array.from(calendar.keys()).sort().map(date => {
+    const item = calendar.get(date)
+    totalCents += item.interestCents + item.principalCents
+    if (date <= deadline) {
+      incomeCents += item.interestCents
+      principalCents += item.principalCents
+    }
+    return { ...item, cumulativeCents: totalCents, byDeadline: date <= deadline }
+  })
+  const paidCents = rungs.reduce((sum, r) => sum + r.costCents, 0)
+  const cashCents = incomeCents + principalCents
+  return { settlement, deadline, targetCents, rungs, rows, paidCents, incomeCents, principalCents,
+    cashCents, differenceCents: cashCents - targetCents, totalCents, netCents: totalCents - paidCents }
+}
+
+function toCsv(plan) {
+  const dollars = n => (n / 100).toFixed(2)
+  return [
+    ['Settlement','Deadline','Target USD','Cost USD','Cash by deadline USD','Surplus or shortfall USD','Lifetime cash USD','Cash less cost USD'],
+    [plan.settlement, plan.deadline, ...[plan.targetCents, plan.paidCents, plan.cashCents, plan.differenceCents, plan.totalCents, plan.netCents].map(dollars)],
+    [], ['Bond','Maturity','Face USD','Coupon percent','Payments per year','All-in per 100','Cost USD','Coupon payment USD','All interest USD'],
+    ...plan.rungs.map(r => [r.number, r.maturity, dollars(r.faceCents), r.coupon, r.frequency, r.price, dollars(r.costCents), dollars(r.paymentCents), dollars(r.couponsCents)]),
+    [], ['Date','Bonds','Interest USD','Principal USD','Cumulative cash USD','By deadline'],
+    ...plan.rows.map(r => [r.date, r.bonds.join(' + '), dollars(r.interestCents), dollars(r.principalCents), dollars(r.cumulativeCents), r.byDeadline ? 'Yes' : 'No'])
+  ].map(row => row.join(',')).join('\r\n') + '\r\n'
+}
+
+
+
+const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
+const money = cents => usd.format(cents / 100)
+const metric = (name,value) => '<div><dt>' + name + '</dt><dd>' + value + '</dd></div>'
+function field(name, label, value, step = '0.01', suffix = '') {
+  const kind = step === 'date' ? 'type="date"' : 'type="number" inputmode="decimal" min="0" step="' + step + '"'
+  return '<label>' + label + '<input ' + kind + ' name="' + name + '" aria-label="' + label + suffix +
+    '" autocomplete="off" required value="' + value + '"></label>'
+}
+
+const sampleBonds = [
+  { face:4000, price:99.5, coupon:4, frequency:2, maturity:'2027-06-30' },
+  { face:4000, price:101, coupon:5, frequency:2, maturity:'2027-12-31' },
+  { face:4000, price:98.5, coupon:3, frequency:2, maturity:'2028-06-30' }
+]
+const examples = [
+  ['Three bonds',{settlement:'2027-01-01',deadline:'2027-12-31',target:9000,bonds:sampleBonds}],
+  ['Earlier bill',{settlement:'2027-01-01',deadline:'2027-12-30',target:9000,bonds:sampleBonds}],
+  ['Zero coupon',{settlement:'2027-01-01',deadline:'2028-06-30',target:5000,bonds:[
+    {face:2500,price:95,coupon:0,frequency:1,maturity:'2027-10-15'},
+    {face:4000,price:90,coupon:0,frequency:1,maturity:'2028-04-15'}]}],
+]
+function rung(r,n) {
+  const label = ' for bond ' + n
+  return '<fieldset data-bond><legend>Bond ' + n + '</legend><div class="wealth-pair">' +
+    field('face'+n,'Face value ($)',r.face,'0.01',label) + field('price'+n,'Cost per $100',r.price,'0.001',label) +
+    field('coupon'+n,'Coupon (%)',r.coupon,'0.001',label) + '<label>Paid<select name="frequency' + n +
+    '" aria-label="Payments' + label + '"><option value="2">Twice a year</option><option value="1"' +
+    (r.frequency === 1 ? ' selected' : '') + '>Once a year</option></select></label></div>' +
+    field('maturity'+n,'Maturity',r.maturity,'date',label) + '</fieldset>'
+}
+function controls(d) {
+  return field('settlement','Settlement date',d.settlement,'date') + field('deadline','Cash needed by',d.deadline,'date') +
+    field('target','Cash target ($)',d.target) +
+    '<p>Use the annual coupon and the full cost per $100 of face value, including accrued interest and fees.</p>' +
+    '<div class="bond-rungs">' + d.bonds.map((r,i) => rung(r,i+1)).join('') + '</div>' +
+    '<div class="wealth-actions"><button type="button" data-add>Add bond</button><button type="button" data-remove>Remove last</button></div>'
+}
+const summary = p => money(p.cashCents) + ' by ' + p.deadline
+function schedule(p) {
+  const delta = p.differenceCents
+  const narrative = delta === 0 ? 'The scheduled cash exactly meets your target.' :
+    money(Math.abs(delta)) + (delta < 0 ? ' short of your target.' : ' above your target.')
+  const progress = p.rows.filter(r => r.byDeadline).length
+  const next = p.rows[progress]
+  const scale = Math.max(p.cashCents,p.targetCents,1)
+  const bar = v => (100 * v / scale).toFixed(5) + '%'
+  return '<div class="wealth-lead"><h3>Cash by ' + p.deadline + '</h3><strong>' + money(p.cashCents) +
+    '</strong><p>' + narrative + '</p><dl>' + metric('All-in cost',money(p.paidCents)) +
+    metric('Interest by date',money(p.incomeCents)) + metric('Face value back',money(p.principalCents)) + '</dl></div>' +
+    '<div class="wealth-chart"><h3>What covers your ' + money(p.targetCents) + ' target?</h3>' +
+    '<div class="bond-track" aria-hidden="true"><i style="width:' + bar(p.principalCents) + '"></i><i style="width:' +
+    bar(p.incomeCents) + '"></i><b style="left:' + bar(p.targetCents) + '"></b></div>' +
+    '<div class="wealth-legend"><span>Principal</span><span>Interest</span><span>Target</span></div><p>' +
+    (next ? 'The next payment after your deadline is ' + money(next.interestCents + next.principalCents) + ' on ' + next.date + '.' :
+    'All bonds mature by your deadline.') + '</p></div>' +
+    '<div class="wealth-scroll" role="region" tabindex="0" aria-label="Scheduled payments"><table><caption>Payment calendar</caption>' +
+    '<thead><tr><th scope="col">Date</th><th scope="col">Bonds</th><th scope="col">Interest</th><th scope="col">Principal</th><th scope="col">Cash so far</th></tr></thead><tbody>' +
+    p.rows.map(r => '<tr><th scope="row">' + r.date + (r.byDeadline ? '' : '<small>After deadline</small>') +
+      '</th><td>' + r.bonds.join(', ') + '</td><td>' + money(r.interestCents) + '</td><td>' + money(r.principalCents) +
+      '</td><td>' + money(r.cumulativeCents) + '</td></tr>').join('') +
+    '</tbody></table></div><div class="wealth-chart"><h3>Through the last maturity</h3><p>Payments total <b>' +
+    money(p.totalCents) + '</b>. After subtracting the initial cost, the difference is <b>' + money(p.netCents) +
+    '</b> before taxes. Cash is held without reinvestment.</p></div>'
+}
+
+function renderCalculator() {
+  const plan = calculate(examples[0][1])
+  return '<div class="bond-tool"><div class="wealth-controls"><h3>Build a bond ladder</h3>' +
+    '<p>Use US dollars and regular fixed coupons. Examples replace your inputs.</p>' +
+    '<div class="wealth-scenarios">' + examples.map(([title],i) => '<button type="button" data-scenario="' + i + '">' + title + '</button>').join('') +
+    '</div><button class="quick" type="button" data-jump>' + summary(plan) + ' ↓</button>' +
+    '<div class="wealth-fields">' + controls(examples[0][1]) + '</div>' +
+    '<div class="wealth-actions"><button type="button" data-export>Download CSV</button><button type="button" data-reset>Reset</button></div>' +
+    '<p>Private to this tab. Keep downloaded files safe.</p></div>' +
+    '<div class="wealth-output" tabindex="-1" role="region" aria-label="Build a bond ladder results">' +
+    '<div class="wealth-status" role="status" aria-atomic="true"></div>' +
+    '<div data-results>' + schedule(plan) + '</div></div></div>'
+}
+
+function mountCalculator(root) {
+  const find = selector => root.querySelector(selector)
+  const result = find('[data-results]')
+  const status = find('[role=status]')
+  const download = find('[data-export]')
+  const quick = find('[data-jump]')
+  const input = name => find('[name="' + name + '"]')
+  const number = name => input(name).valueAsNumber
+  const count = () => root.querySelectorAll('[data-bond]').length
+  function update() {
+    let plan
+    try {
+      find('[data-add]').disabled = count() >= 10
+      find('[data-remove]').disabled = count() <= 1
+      const bonds = Array.from({length:count()},(_,i) => {
+        const n = i+1
+        return {face:number('face'+n),coupon:number('coupon'+n),price:number('price'+n),
+          frequency:Number(input('frequency'+n).value),maturity:input('maturity'+n).value}
+      })
+      plan = calculate({settlement:input('settlement').value, deadline:input('deadline').value,
+        target:number('target'), bonds})
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error
+      download.disabled = true
+      quick.textContent = 'Review inputs ↓'
+      const message = document.createElement('p')
+      message.className = 'wealth-error'
+      message.textContent = status.textContent = error.message
+      result.replaceChildren(message)
+      return
+    }
+    download.disabled = false
+    // Only numbers and validated ISO dates are rendered here.
+    result.innerHTML = schedule(plan)
+    status.textContent = summary(plan)
+    quick.textContent = summary(plan) + ' ↓'
+    return plan
+  }
+  function click(event) {
+    const b = event.target.closest('button')
+    if (!b || !root.contains(b) || b.disabled) return
+    if (b === quick) {
+      const output = find('.wealth-output')
+      output.focus({ preventScroll: true })
+      output.scrollIntoView({block:'start'})
+      return
+    }
+    if (b === download) {
+      const plan = update()
+      if (!plan) return
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(new Blob([toCsv(plan)], {type:'text/csv;charset=utf-8'}))
+      link.download = 'bond-ladder-calculator.csv'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+      return
+    }
+    if (b.hasAttribute('data-add')) {
+      find('.bond-rungs').insertAdjacentHTML('beforeend',rung({face:'',price:100,coupon:'',frequency:2,maturity:''},count()+1))
+      input('face'+count()).focus()
+      update()
+      return
+    }
+    if (b.hasAttribute('data-remove')) {
+      find('.bond-rungs').lastElementChild.remove()
+      if (count() === 1) find('[data-add]').focus()
+      update()
+      return
+    }
+    if (b.hasAttribute('data-reset') || b.hasAttribute('data-scenario')) {
+      find('.wealth-fields').innerHTML = controls(examples[Number(b.dataset.scenario ?? 0)][1])
+      update()
+    }
+  }
+  root.addEventListener('input', update)
+  root.addEventListener('click', click)
+  update()
+  return () => {
+    root.removeEventListener('input', update)
+    root.removeEventListener('click', click)
+  }
+}
+
+mountCalculator(document.getElementById('app'))
+</script>
+</body>
+</html>
