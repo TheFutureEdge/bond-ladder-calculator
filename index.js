@@ -89,3 +89,19 @@ export function toCsv(plan) {
     ...plan.rows.map(r => [r.date, r.bonds.join(' + '), dollars(r.interestCents), dollars(r.principalCents), dollars(r.cumulativeCents), r.byDeadline ? 'Yes' : 'No'])
   ].map(row => row.join(',')).join('\r\n') + '\r\n'
 }
+// Turn the exact model output into comparable metrics without parsing display text.
+export function scenarioChanges(current, pinned) {
+  function values(r) {
+    return [
+      ['Purchase cost', r.paidCents / 100, '$'],
+      ['Cash by deadline', r.cashCents / 100, '$'],
+      ['Surplus or gap', r.differenceCents / 100, '$']
+    ]
+  }
+  const saved = pinned ? values(pinned) : []
+  return values(current).map(([label, value, unit], i) => {
+    const before = saved[i]?.[1] ?? null
+    const change = before === null || value === null ? null : value - before
+    return { label, unit, before, value, change }
+  })
+}

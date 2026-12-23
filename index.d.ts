@@ -20,3 +20,6 @@ export interface Plan {
 }
 export function calculate(input: Input): Plan
 export function toCsv(plan: Plan): string
+export function scenarioChanges(current: Plan, pinned?: Plan): Array<{
+  label: string; unit: string; before: number | null; value: number | null; change: number | null
+}>

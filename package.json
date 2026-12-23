@@ -1,6 +1,6 @@
 {
   "name": "@thefutureedge/bond-ladder-calculator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Plan fixed-rate bond coupons and principal by date, with all-in costs and a cash target.",
   "license": "MIT",
   "type": "module",
