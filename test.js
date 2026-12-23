@@ -57,3 +57,15 @@ test('bounds remain safe and cent totals reconcile for 2,048 schedules',()=>{
     assert.equal(p.cashCents,p.rows.filter(x=>x.byDeadline).at(-1)?.cumulativeCents??0)
   }
 })
+import { scenarioChanges } from './index.js'
+test('compare raw model results with a pinned scenario without changing either', () => {
+  const current = calculate(start)
+  const original = JSON.stringify(current)
+  assert.equal(scenarioChanges(current).length, 3)
+  for (const r of scenarioChanges(current)) {
+    assert.equal(r.change, null)
+    assert.ok(r.value === null || Number.isFinite(r.value))
+  }
+  for (const r of scenarioChanges(current, current)) assert.equal(r.change, r.value === null ? null : 0)
+  assert.equal(JSON.stringify(current), original)
+})
