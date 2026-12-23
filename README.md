@@ -1,5 +1,7 @@
 # Bond ladder calculator
 
+[Use the calculator on iPulse AI](https://ipulseai.com/tools/bond-ladder-calculator)
+
 Check whether scheduled coupons and principal cover a bill by a specific date. Compare the cash received with the cost of buying one to ten fixed-rate bonds.
 
 [Download the offline calculator](https://github.com/TheFutureEdge/bond-ladder-calculator/releases/download/v1.1.0/demo.html) or open `demo.html` locally. The examples work without a server, an account or a network connection. The CSV includes your inputs and results. Treat it as private.
